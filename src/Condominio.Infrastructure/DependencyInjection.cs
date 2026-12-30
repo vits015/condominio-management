@@ -1,4 +1,5 @@
 ﻿using Condominio.Infrastructure.Persistence.Context;
+using Condominio.Infrastructure.Persistence.Seeds;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,8 +21,31 @@ public static class DependencyInjection
                 "A connection string 'DefaultConnection' não foi configurada.");
         }
 
+        var seedEnabled = bool.TryParse(
+            configuration["Database:SeedEnabled"],
+            out var enabled) && enabled;
+
         services.AddDbContext<CondominioDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        {
+            options.UseSqlServer(connectionString);
+
+            if (seedEnabled)
+            {
+                options.UseSeeding((context, _) =>
+                {
+                    CondominioSeeder.Seed(
+                        (CondominioDbContext)context);
+                });
+
+                options.UseAsyncSeeding(
+                    async (context, _, cancellationToken) =>
+                    {
+                        await CondominioSeeder.SeedAsync(
+                            (CondominioDbContext)context,
+                            cancellationToken);
+                    });
+            }
+        });
 
         return services;
     }
