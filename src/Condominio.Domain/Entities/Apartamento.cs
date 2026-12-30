@@ -11,7 +11,7 @@ public class Apartamento
     public int Andar { get; private set; }
     public int NumeroQuartos { get; private set; }
     public Edificio Edificio { get; private set; } = null!;
-    public IReadOnlyCollection<PagamentoCondominio> Pagamentos => _pagamentos.AsReadOnly();
+    public IReadOnlyCollection<PagamentoCondominio> Pagamentos => _pagamentos.AsReadOnly();    
 
     public Apartamento(int codigoEdificio, decimal metragem, int andar, int numeroQuartos)
     {
