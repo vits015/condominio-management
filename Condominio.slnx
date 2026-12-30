@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Condominio.Application/Condominio.Application.csproj" />
+    <Project Path="src/Condominio.Domain/Condominio.Domain.csproj" />
+    <Project Path="src/Condominio.Infrastructure/Condominio.Infrastructure.csproj" />
+    <Project Path="src/Condominio.Web/Condominio.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Condominio.Tests/Condominio.Tests.csproj" />
+  </Folder>
+</Solution>
