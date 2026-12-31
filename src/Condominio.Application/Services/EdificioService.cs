@@ -1,4 +1,5 @@
 ﻿using Condominio.Application.DTOs.Edificios;
+using Condominio.Application.Exceptions;
 using Condominio.Application.Interfaces;
 using Condominio.Application.Interfaces.Repositories;
 using Condominio.Application.Interfaces.Services;
@@ -28,7 +29,7 @@ public sealed class EdificioService(
             if (maiorAndarOcupado.HasValue &&
                 dto.Andares < maiorAndarOcupado.Value)
             {
-                throw new InvalidOperationException(
+                throw new RegraNegocioException(
                     $"Não é possível reduzir a quantidade de andares para " +
                     $"{dto.Andares}, pois existem apartamentos cadastrados " +
                     $"até o {maiorAndarOcupado.Value}º andar.");
@@ -90,7 +91,7 @@ public sealed class EdificioService(
 
         if (possuiApartamentos)
         {
-            throw new InvalidOperationException(
+            throw new RegraNegocioException(
                 "Não é possível excluir um edifício que possui apartamentos vinculados.");
         }
 
@@ -108,7 +109,7 @@ public sealed class EdificioService(
 
         if (!cidadeExiste)
         {
-            throw new KeyNotFoundException(
+            throw new RecursoNaoEncontradoException(
                 "A cidade informada não foi encontrada.");
         }
     }
@@ -119,7 +120,7 @@ public sealed class EdificioService(
     {
         return await edificioRepository.ObterPorCodigoAsync(
             codigo, cancellationToken)
-            ?? throw new KeyNotFoundException(
+            ?? throw new RecursoNaoEncontradoException(
                 "O edifício informado não foi encontrado.");
     }
 

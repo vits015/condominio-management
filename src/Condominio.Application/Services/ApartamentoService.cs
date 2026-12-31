@@ -3,6 +3,7 @@ using Condominio.Application.Interfaces;
 using Condominio.Application.Interfaces.Repositories;
 using Condominio.Application.Interfaces.Services;
 using Condominio.Domain.Entities;
+using Condominio.Application.Exceptions;
 
 namespace Condominio.Application.Services;
 
@@ -100,7 +101,7 @@ public sealed class ApartamentoService(
 
         if (possuiPagamentos)
         {
-            throw new InvalidOperationException(
+            throw new RegraNegocioException(
                 "Não é possível excluir um apartamento que possui pagamentos vinculados.");
         }
 
@@ -115,7 +116,7 @@ public sealed class ApartamentoService(
     {
         return await apartamentoRepository
             .ObterPorCodigoAsync(codigo, cancellationToken)
-            ?? throw new KeyNotFoundException(
+            ?? throw new RecursoNaoEncontradoException(
                 "O apartamento informado não foi encontrado.");
     }
 
@@ -126,7 +127,7 @@ public sealed class ApartamentoService(
     {
         var edificio = await edificioRepository
             .ObterPorCodigoAsync(codigoEdificio, cancellationToken)
-            ?? throw new KeyNotFoundException(
+            ?? throw new RecursoNaoEncontradoException(
                 "O edifício informado não foi encontrado.");
 
         ValidarAndar(edificio, andar);
@@ -136,7 +137,7 @@ public sealed class ApartamentoService(
     {
         if (!edificio.PossuiAndar(andar))
         {
-            throw new InvalidOperationException(
+            throw new RegraNegocioException(
                 $"O andar informado deve estar entre 0 e {edificio.Andares}.");
         }
     }

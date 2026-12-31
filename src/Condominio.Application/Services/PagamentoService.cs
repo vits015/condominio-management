@@ -1,4 +1,5 @@
 ﻿using Condominio.Application.DTOs.Pagamentos;
+using Condominio.Application.Exceptions;
 using Condominio.Application.Interfaces;
 using Condominio.Application.Interfaces.Repositories;
 using Condominio.Application.Interfaces.Services;
@@ -105,7 +106,7 @@ public sealed class PagamentoService(
 
         if (!apartamentoExiste)
         {
-            throw new KeyNotFoundException(
+            throw new RecursoNaoEncontradoException(
                 "O apartamento informado não foi encontrado.");
         }
     }
@@ -116,7 +117,7 @@ public sealed class PagamentoService(
     {
         return await pagamentoRepository
             .ObterPorCodigoAsync(codigo, cancellationToken)
-            ?? throw new KeyNotFoundException(
+            ?? throw new RecursoNaoEncontradoException(
                 "O pagamento informado não foi encontrado.");
     }
 
