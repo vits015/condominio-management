@@ -1,10 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Condominio.Application.DTOs.Ranking;
 
-namespace Condominio.Application.DTOs.Ranking
-{
-    internal class RankingCondominioDto
-    {
-    }
-}
+public sealed record RankingCondominioDto(
+    int Posicao,
+    int CodigoApartamento,
+    int CodigoEdificio,
+    string NomeEdificio,
+    decimal Metragem,
+    int Andar,
+    int NumeroQuartos,
+    string NomeCidade,
+    string Estado,
+    decimal TotalPago);

@@ -14,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<IEdificioService, EdificioService>();
         services.AddScoped<IApartamentoService, ApartamentoService>();
         services.AddScoped<IPagamentoService, PagamentoService>();
+        services.AddScoped<IRankingService, RankingService>();
 
         return services;
     }
