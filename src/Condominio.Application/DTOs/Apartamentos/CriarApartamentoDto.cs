@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Condominio.Application.DTOs.Apartamentos;
 
-namespace Condominio.Application.DTOs.Apartamentos
-{
-    internal class CriarApartamentoDto
-    {
-    }
-}
+public sealed record CriarApartamentoDto(
+    int CodigoEdificio,
+    decimal Metragem,
+    int Andar,
+    int NumeroQuartos);

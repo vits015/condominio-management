@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Condominio.Application.DTOs.Apartamentos;
 
-namespace Condominio.Application.DTOs.Apartamentos
-{
-    internal class AtualizarApartamentoDto
-    {
-    }
-}
+public sealed record AtualizarApartamentoDto(
+    int CodigoEdificio,
+    decimal Metragem,
+    int Andar,
+    int NumeroQuartos);

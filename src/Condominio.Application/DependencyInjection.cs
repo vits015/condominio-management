@@ -1,4 +1,5 @@
-﻿using Condominio.Application.Interfaces.Services;
+﻿using Condominio.Application.Interfaces.Repositories;
+using Condominio.Application.Interfaces.Services;
 using Condominio.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,7 @@ public static class DependencyInjection
     {
         services.AddScoped<ICidadeService, CidadeService>();
         services.AddScoped<IEdificioService, EdificioService>();
+        services.AddScoped<IApartamentoService, ApartamentoService>();
 
         return services;
     }

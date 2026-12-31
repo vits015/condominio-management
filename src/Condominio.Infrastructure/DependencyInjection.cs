@@ -1,8 +1,10 @@
-﻿using Condominio.Infrastructure.Persistence.Context;
+﻿using Condominio.Application.Interfaces;
+using Condominio.Application.Interfaces.Repositories;
+using Condominio.Infrastructure.Persistence.Context;
 using Condominio.Infrastructure.Persistence.Seeds;
+using Condominio.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Condominio.Application.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Condominio.Infrastructure;
@@ -49,6 +51,10 @@ public static class DependencyInjection
         });
         services.AddScoped<IUnitOfWork>(provider =>
             provider.GetRequiredService<CondominioDbContext>());
+
+        services.AddScoped<ICidadeRepository, CidadeRepository>();
+        services.AddScoped<IEdificioRepository, EdificioRepository>();
+        services.AddScoped<IApartamentoRepository, ApartamentoRepository>();
 
         return services;
     }
