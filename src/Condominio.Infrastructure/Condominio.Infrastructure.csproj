@@ -23,8 +23,7 @@
     <Folder Include="Persistence\StoredProcedures\" />
   </ItemGroup>
   <ItemGroup>
-	  <EmbeddedResource Include="Persistence\StoredProcedures\sp_ranking_condominio.sql"
-				    LogicalName="Sql.sp_ranking_condominio.v1.sql" />
+	  <EmbeddedResource Include="Persistence\StoredProcedures\sp_ranking_condominio.sql" LogicalName="Sql.sp_ranking_condominio.v1.sql" />
   </ItemGroup>
 
 </Project>

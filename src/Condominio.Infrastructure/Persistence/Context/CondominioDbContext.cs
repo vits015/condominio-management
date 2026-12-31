@@ -1,9 +1,10 @@
-﻿using Condominio.Domain.Entities;
+﻿using Condominio.Application.Interfaces;
+using Condominio.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace Condominio.Infrastructure.Persistence.Context;
 
-public class CondominioDbContext : DbContext
+public class CondominioDbContext : DbContext, IUnitOfWork
 {
     public CondominioDbContext(DbContextOptions<CondominioDbContext> options)
         : base(options)

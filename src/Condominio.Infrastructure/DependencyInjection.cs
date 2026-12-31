@@ -2,6 +2,7 @@
 using Condominio.Infrastructure.Persistence.Seeds;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Condominio.Application.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Condominio.Infrastructure;
@@ -44,8 +45,10 @@ public static class DependencyInjection
                             (CondominioDbContext)context,
                             cancellationToken);
                     });
-            }
+            }            
         });
+        services.AddScoped<IUnitOfWork>(provider =>
+            provider.GetRequiredService<CondominioDbContext>());
 
         return services;
     }
