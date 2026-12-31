@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Condominio.Application.DTOs.Pagamentos;
 
-namespace Condominio.Application.DTOs.Pagamentos
-{
-    internal class AtualizarPagamentoDto
-    {
-    }
-}
+public sealed record AtualizarPagamentoDto(
+    int CodigoApartamento,
+    DateTime DataPagamento,
+    decimal ValorPagamento);

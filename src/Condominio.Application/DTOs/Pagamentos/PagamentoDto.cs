@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace Condominio.Application.DTOs.Pagamentos;
 
-namespace Condominio.Application.DTOs.Pagamentos
-{
-    internal class PagamentoDto
-    {
-    }
-}
+public sealed record PagamentoDto(
+    int Codigo,
+    int CodigoApartamento,
+    DateTime DataPagamento,
+    decimal ValorPagamento);
