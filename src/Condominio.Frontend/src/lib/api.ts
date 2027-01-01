@@ -27,6 +27,9 @@ export async function requisitar<T>(rota: string, opcoes: RequestInit = {}): Pro
 
   if (!resposta.ok) {
     const problema = await resposta.json().catch(() => undefined)
+    if (resposta.status >= 500 && !problema?.detail) {
+      throw new ErroApi(resposta.status, { detail: 'Servidor indisponível. Não foi possível carregar os dados.' })
+    }
     throw new ErroApi(resposta.status, problema)
   }
   if (resposta.status === 204) return undefined as T

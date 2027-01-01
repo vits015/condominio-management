@@ -1,3 +1,5 @@
+import { Mensagem } from '@/components/Mensagem'
+import { EstadoConsulta, Skeleton } from '@/components/EstadoConsulta'
 import { useCallback, useState } from 'react'
 import { Building2, Check, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { CadastroModal, type Cadastro, type Operacao } from '@/components/Cadastro'
@@ -24,16 +26,6 @@ function Acoes({ cadastro, codigo, descricao, abrir }: AcoesProps) {
   )
 }
 
-function Estado({ consulta, vazio }: {
-  consulta: { erro?: string, carregando: boolean, recarregar: () => void }
-  vazio: string
-}) {
-  if (consulta.erro) return (
-    <p role="alert">{consulta.erro} <button className="text-primary underline" onClick={consulta.recarregar}>Tentar novamente</button></p>
-  )
-  return <p role="status">{consulta.carregando ? 'Carregando…' : vazio}</p>
-}
-
 function normalizar(texto: string) {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
@@ -54,7 +46,7 @@ export function Gestao() {
   const [busca, setBusca] = useState('')
   const [selecionado, setSelecionado] = useState<number>()
   const [codigo, setCodigo] = useState<number>()
-  const [operacao, abrir] = useState<Operacao>()
+  const [operacao, setOperacao] = useState<Operacao>()
   const [aviso, setAviso] = useState('')
   const lista = useConsulta(api.edificios.listar)
   const filtrados = (lista.dados ?? []).filter(({ nome, nomeCidade, estado }) =>
@@ -72,6 +64,11 @@ export function Gestao() {
   const pagamentos = extrato?.itens ?? []
   const selecionadoNaTabela = unidades.carregando ? extrato?.pai.codigo ?? apartamento?.codigo : apartamento?.codigo
 
+  function abrir(proxima?: Operacao) {
+    setAviso('')
+    setOperacao(proxima)
+  }
+
   function concluir(id?: number) {
     if (operacao?.tipo === 'edifício') {
       setBusca('')
@@ -84,15 +81,13 @@ export function Gestao() {
       historico.recarregar()
     }
     setAviso(id ? 'Registro salvo.' : 'Registro excluído.')
-    abrir(undefined)
+    setOperacao(undefined)
   }
 
   return (
     <>
     {operacao && <CadastroModal operacao={operacao} fechar={() => abrir(undefined)} concluir={concluir} />}
-    {aviso && <div role="status" className="mb-3 flex justify-between rounded-lg bg-accent px-4 py-2">
-      {aviso}<button aria-label="Fechar aviso" onClick={() => setAviso('')}>×</button>
-    </div>}
+    {aviso && !operacao && <Mensagem tipo="sucesso" texto={aviso} fechar={() => setAviso('')} />}
     <div className="gestao">
       <section className="edificios">
         <header>
@@ -116,7 +111,10 @@ export function Gestao() {
             <Acoes cadastro={{ tipo: 'edifício' }} codigo={item.codigo} descricao={item.nome} abrir={abrir} />
           </div>
         ))}
-        {!edificio && <Estado consulta={lista} vazio="Nenhum edifício encontrado." />}
+        {lista.carregando ? <Skeleton formato="edificios" /> : !edificio && (
+          <EstadoConsulta texto={lista.erro || 'Nenhum edifício encontrado.'}
+            tentarNovamente={lista.erro ? lista.recarregar : undefined} />
+        )}
       </section>
       <section className="detalhe" aria-busy={unidades.carregando} inert={unidades.carregando}>
         <header>
@@ -144,7 +142,12 @@ export function Gestao() {
               ))}</tbody>
             </table>
           </div>
-        ) : <Estado consulta={detalhes ? { ...unidades, carregando: false } : unidades} vazio={edificio ? 'Nenhum apartamento cadastrado.' : 'Selecione um edifício.'} />}
+        ) : lista.carregando || (unidades.carregando && !detalhes) ? (
+          <Skeleton formato="apartamentos" />
+        ) : !edificio ? <p>Selecione um edifício.</p> : (
+          <EstadoConsulta texto={unidades.erro || 'Nenhum apartamento cadastrado.'}
+            tentarNovamente={unidades.erro ? unidades.recarregar : undefined} />
+        )}
       </section>
       <section className="detalhe" aria-busy={aguardando} inert={aguardando}>
         <header>
@@ -167,7 +170,12 @@ export function Gestao() {
               <tfoot><tr><th>Total</th><td colSpan={2}>{moeda.format(pagamentos.reduce((soma, p) => soma + Math.round(p.valorPagamento * 100), 0) / 100)}</td></tr></tfoot>
             </table>
           </div>
-        ) : <Estado consulta={extrato ? { ...historico, carregando: false } : unidades.carregando ? unidades : historico} vazio={apartamento ? 'Nenhum pagamento registrado.' : 'Selecione um apartamento.'} />}
+        ) : lista.carregando || (aguardando && !extrato) ? (
+          <Skeleton formato="pagamentos" />
+        ) : !apartamento ? <p>Selecione um apartamento.</p> : (
+          <EstadoConsulta texto={historico.erro || 'Nenhum pagamento registrado.'}
+            tentarNovamente={historico.erro ? historico.recarregar : undefined} />
+        )}
       </section>
     </div>
     </>

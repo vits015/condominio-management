@@ -1,3 +1,6 @@
+import { Mensagem } from '@/components/Mensagem'
+import { useValidacao } from '@/hooks/useValidacao'
+import { EstadoConsulta, Skeleton } from '@/components/EstadoConsulta'
 import { useCallback, useState } from 'react'
 import { Shuffle } from 'lucide-react'
 import { useConsulta } from '@/hooks/useConsulta'
@@ -58,28 +61,31 @@ function CampoData({ titulo, valor, min, max, alterar }: CampoDataProps) {
 }
 
 export function Ranking() {
+  const { aviso, limpar, onInvalid } = useValidacao()
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
   const [periodo, setPeriodo] = useState<{ inicio: string, fim: string }>()
   const consultar = useCallback((signal: AbortSignal) =>
     consultarRanking(periodo!.inicio, periodo!.fim, signal), [periodo])
-  const { dados, erro, carregando } = useConsulta(periodo ? consultar : null)
+  const { dados, erro, carregando, recarregar } = useConsulta(periodo ? consultar : null)
 
   return (
     <section className="rounded-xl border border-input p-5">
       <p>Os três apartamentos com maior total pago no período.</p>
-      <form className="formulario my-6 grid gap-5 sm:grid-cols-2"
-        onSubmit={event => { event.preventDefault(); setPeriodo({ inicio, fim }) }}>
+      <form onInvalid={onInvalid} onChange={limpar} className="formulario my-6 grid gap-5 sm:grid-cols-2"
+        onSubmit={event => { event.preventDefault(); limpar(); setPeriodo({ inicio, fim }) }}>
         <CampoData titulo="Data inicial" valor={inicio} min={minimo} max={fim || maximo}
-          alterar={data => { setInicio(data); setPeriodo(undefined) }} />
+          alterar={data => { limpar(); setInicio(data); setPeriodo(undefined) }} />
         <CampoData titulo="Data final" valor={fim} min={inicio || minimo} max={maximo}
-          alterar={data => { setFim(data); setPeriodo(undefined) }} />
+          alterar={data => { limpar(); setFim(data); setPeriodo(undefined) }} />
         <button disabled={carregando} className="justify-self-start sm:col-span-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white">
           {carregando ? 'Consultando…' : 'Consultar'}
         </button>
       </form>
-      {erro && <p role="alert" className="text-destructive">{erro}</p>}
-      {dados?.length === 0 && <p role="status">Nenhum pagamento encontrado no período.</p>}
+      {carregando && <Skeleton formato="ranking" />}
+      {aviso.texto && <Mensagem key={aviso.tentativa} tipo="aviso" texto={aviso.texto} />}
+      {erro && <EstadoConsulta texto={erro} tentarNovamente={recarregar} />}
+      {dados?.length === 0 && <EstadoConsulta texto="Nenhum pagamento encontrado no período." />}
       <ol>{dados?.map(item => (
         <li key={item.codigoApartamento} className="flex flex-wrap items-center gap-4 border-t py-5">
           <span className="rounded-lg bg-accent p-3 text-xl font-bold text-accent-foreground">{item.posicao}º</span>

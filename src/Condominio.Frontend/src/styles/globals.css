@@ -152,3 +152,60 @@ main section, dialog:not(.sidebar-drawer) {
 @media (prefers-reduced-motion: reduce) {
   button, button svg, nav a, nav a svg { translate: none !important; scale: none !important; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.cadastro-modal[open] {
+    transition: opacity 220ms ease-in-out, transform 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .cadastro-modal[open]::backdrop {
+    transition: opacity 220ms ease-in-out;
+  }
+
+  dialog.cadastro-modal[data-fechando] {
+    opacity: 0;
+    transform: translateY(8px) scale(.985);
+    transition-duration: 180ms;
+    transition-timing-function: ease-in-out;
+    pointer-events: none;
+  }
+
+  .cadastro-modal[data-fechando]::backdrop {
+    opacity: 0;
+    transition-duration: 180ms;
+  }
+
+  @starting-style {
+    dialog.cadastro-modal[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(.975);
+    }
+    .cadastro-modal[open]::backdrop { opacity: 0; }
+  }
+
+  /* Somente o conteúdo muda de tela. A navegação permanece no lugar. */
+  :root { view-transition-name: none; }
+  .tela { view-transition-name: conteudo; }
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(conteudo) { animation: none; }
+  ::view-transition-old(conteudo), ::view-transition-new(conteudo) {
+    height: 100%;
+    object-fit: none;
+    object-position: top left;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(conteudo) { animation: sair 140ms ease-in both; }
+  ::view-transition-new(conteudo) { animation: entrar 220ms ease-out 60ms both; }
+
+  @supports not (view-transition-name: conteudo) {
+    .tela > :not([hidden]) { animation: entrar 220ms ease-out; }
+  }
+}
+
+@keyframes sair {
+  to { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(8px); }
+}

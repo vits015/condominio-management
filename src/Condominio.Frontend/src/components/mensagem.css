@@ -1,0 +1,49 @@
+.mensagem {
+  display: grid;
+  --tom: #b42332;
+}
+
+.mensagem[data-tipo="aviso"] { --tom: #914600; }
+.mensagem[data-tipo="sucesso"] { --tom: #047857; }
+:root[data-theme="dark"] .mensagem { --tom: #fda4af; }
+:root[data-theme="dark"] .mensagem[data-tipo="aviso"] { --tom: #fcd080; }
+:root[data-theme="dark"] .mensagem[data-tipo="sucesso"] { --tom: #6ee7b7; }
+
+.mensagem-conteudo {
+  color: var(--tom);
+  border-color: color-mix(in srgb, var(--tom) 28%, transparent);
+  background: color-mix(in srgb, var(--tom) 7%, var(--card));
+  margin-block: .5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mensagem {
+    animation: expandir-aviso 260ms cubic-bezier(.2,.75,.3,1) both;
+  }
+
+  .mensagem-conteudo, .estado-consulta[role="alert"] {
+    animation: revelar-aviso 300ms ease-out both;
+  }
+
+  .mensagem-conteudo > svg, .estado-consulta[role="alert"] > svg {
+    transform-origin: center bottom;
+    animation: sinalizar 440ms ease-in-out;
+  }
+
+  @keyframes expandir-aviso {
+    from { grid-template-rows: 0fr; }
+    to { grid-template-rows: 1fr; }
+  }
+
+  @keyframes revelar-aviso {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes sinalizar {
+    0% { transform: scale(.88); }
+    35% { transform: rotate(-7deg); }
+    65% { transform: rotate(4deg); }
+    100% { transform: none; }
+  }
+}

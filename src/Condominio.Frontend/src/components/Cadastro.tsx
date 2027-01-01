@@ -1,3 +1,6 @@
+import { Mensagem } from '@/components/Mensagem'
+import { useValidacao } from '@/hooks/useValidacao'
+import { EstadoConsulta, Skeleton } from '@/components/EstadoConsulta'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useConsulta } from '@/hooks/useConsulta'
 import { mensagem } from '@/lib/api'
@@ -26,6 +29,7 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [hoje] = useState(() => new Date().toLocaleDateString('sv-SE'))
   const [salvando, setSalvando] = useState(false)
+  const { aviso, limpar, onInvalid } = useValidacao()
   const [erro, setErro] = useState('')
   const { tipo, acao } = operacao
   const codigo = acao === 'Novo' ? undefined : operacao.codigo
@@ -35,6 +39,7 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
   const lista = useConsulta(tipo === 'edifício' && acao !== 'Excluir' ? cidades.listar : null)
   const carregando = registro.carregando || lista.carregando
   const falha = registro.erro || lista.erro
+  const semCidades = lista.dados?.length === 0
   const dados = registro.dados
   const edificio = dados && 'andares' in dados ? dados : undefined
   const apartamento = dados && 'metragem' in dados ? dados : undefined
@@ -46,17 +51,32 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
     return () => modal.close()
   }, [])
 
+  async function encerrar(aoFechar: () => void) {
+    const modal = dialog.current
+    if (!modal?.open || modal.dataset.fechando) return
+
+    // Mantém o diálogo na camada modal até a saída terminar, inclusive ao usar Esc.
+    modal.dataset.fechando = 'true'
+    const saida = modal.getAnimations().filter(a =>
+      a instanceof CSSTransition && a.transitionProperty === 'opacity')
+    await Promise.allSettled(saida.map(a => a.finished))
+    if (!modal.open) return
+    modal.close()
+    aoFechar()
+  }
+
   async function salvar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (salvando || carregando || falha) return
+    if (salvando || carregando || semCidades || falha || dialog.current?.dataset.fechando) return
     const form = new FormData(event.currentTarget)
     const numero = (campo: string) => Number(form.get(campo))
+    limpar()
     setSalvando(true)
     setErro('')
     try {
       if (acao === 'Excluir') {
         await servicos[tipo].excluir(operacao.codigo)
-        concluir()
+        await encerrar(() => concluir())
         return
       }
       let criado
@@ -87,7 +107,8 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
         if (codigo) await pagamentos.atualizar(codigo, dto)
         else criado = await pagamentos.criar(dto)
       }
-      concluir(criado?.codigo ?? codigo)
+      const id = criado?.codigo ?? codigo
+      await encerrar(() => concluir(id))
     } catch (e) {
       setErro(mensagem(e))
       setSalvando(false)
@@ -95,11 +116,14 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
   }
 
   return (
-    <dialog ref={dialog} aria-labelledby="titulo-cadastro" className="m-auto w-md rounded-xl p-6 shadow-xl backdrop:bg-slate-950/40"
-      onCancel={event => { event.preventDefault(); if (!salvando) fechar() }}>
+    <dialog ref={dialog} aria-labelledby="titulo-cadastro" className="cadastro-modal m-auto w-md rounded-xl p-6 shadow-xl backdrop:bg-slate-950/40"
+      onCancel={event => { event.preventDefault(); if (!salvando) void encerrar(fechar) }}>
       <h2 id="titulo-cadastro" className="mb-4 text-xl font-bold">{acao} {tipo}</h2>
-      <form onSubmit={salvar} className="formulario">
-        {carregando ? <p>Carregando…</p> : falha ? <p role="alert">{falha}</p> :
+      <form onSubmit={salvar} className="formulario" onInput={limpar}
+        onInvalid={event => { setErro(''); onInvalid(event) }}>
+        {carregando ? <Skeleton formato="formulario" /> :
+          falha ? <EstadoConsulta texto={falha} tentarNovamente={registro.erro ? registro.recarregar : lista.recarregar} /> :
+          semCidades ? <EstadoConsulta texto="Nenhuma cidade disponível para o cadastro." tentarNovamente={lista.recarregar} /> :
           acao === 'Excluir' ? <p>Confirma a exclusão de {operacao.descricao}? Esta ação é permanente.</p> :
           <fieldset disabled={salvando} className="grid gap-4">
             {operacao.tipo === 'edifício' && <>
@@ -123,10 +147,11 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
               <label>Valor (R$)<input required name="valor" type="number" min="0.01" step="0.01" defaultValue={pagamento?.valorPagamento} /></label>
             </>}
           </fieldset>}
-        {erro && <p className="mt-4 text-destructive" role="alert">{erro}</p>}
+        {aviso.texto && <Mensagem key={aviso.tentativa} tipo="aviso" texto={aviso.texto} />}
+        {erro && <Mensagem tipo="erro" texto={erro} />}
         <div className="mt-6 flex justify-end gap-3">
-          <button type="button" className="rounded-lg border px-4 py-2" disabled={salvando} onClick={fechar}>Cancelar</button>
-          <button disabled={salvando || carregando || !!falha}
+          <button type="button" className="rounded-lg border px-4 py-2" disabled={salvando} onClick={() => encerrar(fechar)}>Cancelar</button>
+          <button disabled={salvando || carregando || semCidades || !!falha}
             className={`rounded-lg px-4 py-2 text-white disabled:opacity-50 ${acao === 'Excluir' ? 'bg-destructive' : 'bg-primary'}`}>
             {salvando ? 'Aguarde…' : acao === 'Excluir' ? 'Excluir' : 'Salvar'}
           </button>

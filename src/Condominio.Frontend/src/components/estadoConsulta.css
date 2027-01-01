@@ -1,0 +1,26 @@
+.skeleton > div span {
+  background: var(--secondary);
+  border-radius: .4rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton > div span {
+    background-image: linear-gradient(105deg, transparent 35%, var(--muted) 50%, transparent 65%);
+    background-size: 240% 100%;
+    animation: brilho 1.6s ease-in-out infinite;
+  }
+
+  .estado-consulta, .skeleton {
+    animation: aparecer 180ms ease-out both;
+  }
+}
+
+@keyframes brilho {
+  from { background-position: 100% 0; }
+  to { background-position: -70% 0; }
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

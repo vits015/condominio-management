@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { flushSync } from 'react-dom'
 import { Sidebar } from '@/layouts/Sidebar'
 import { Gestao } from '@/pages/Gestao'
 import { Ranking } from '@/pages/Ranking'
@@ -10,8 +11,16 @@ export default function App() {
 
   useEffect(() => {
     function navigate() {
-      setHash(window.location.hash)
-      window.scrollTo(0, 0)
+      function trocarTela() {
+        flushSync(() => setHash(window.location.hash))
+        window.scrollTo(0, 0)
+      }
+
+      if (document.startViewTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.startViewTransition(trocarTela)
+      } else {
+        trocarTela()
+      }
     }
     window.addEventListener('hashchange', navigate)
     return () => window.removeEventListener('hashchange', navigate)
@@ -21,13 +30,15 @@ export default function App() {
     <div className="flex min-h-dvh flex-col lg:flex-row">
       <Sidebar current={ranking ? '#ranking' : '#gestao'} />
       <main className="mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col px-3 py-6 sm:px-5 xl:p-8">
-        <h1 className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl xl:mb-8 xl:text-4xl">
-          {ranking ? 'Ranking de pagamentos' : 'Gestão de condomínios'}
-        </h1>
-        <div hidden={ranking}>
-          <Gestao />
+        <div className="tela">
+          <h1 className="mb-6 text-2xl font-bold tracking-tight sm:text-3xl xl:mb-8 xl:text-4xl">
+            {ranking ? 'Ranking de pagamentos' : 'Gestão de condomínios'}
+          </h1>
+          <div hidden={ranking}>
+            <Gestao />
+          </div>
+          {ranking && <Ranking />}
         </div>
-        {ranking && <Ranking />}
         <footer className="mt-auto pt-10 text-sm text-muted-foreground">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 border-t pt-5">
             <span>Desenvolvido por Vitor Bittencourt</span>
