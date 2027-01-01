@@ -33,6 +33,29 @@
   --sidebar-ring: #93c5fd;
 }
 
+/* O azul dos botões preenchidos mantém contraste com os ícones brancos. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0b1220;
+  --foreground: #eef4ff;
+  --card: #121e31;
+  --popover: var(--card);
+  --muted: #1c2d45;
+  --muted-foreground: #b7c6dc;
+  --secondary: #253957;
+  --secondary-foreground: var(--foreground);
+  --accent: #193862;
+  --accent-foreground: #cfe5ff;
+  --border: #2b3b53;
+  --input: #40516c;
+  --sidebar: #060e1d;
+  --sidebar-accent: #1b304b;
+  --ring: #93c5fd;
+}
+
+:root[data-theme="dark"] .text-primary { color: #93c5fd; }
+:root[data-theme="dark"] .text-destructive { color: #fda4af; }
+
 @theme inline {
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
@@ -81,5 +104,51 @@ button:enabled { cursor: pointer; }
 
 .formulario label { @apply grid gap-1 text-sm font-medium; }
 .formulario input, .formulario select {
-  @apply w-full min-w-0 rounded-lg border border-input bg-white px-3 py-2.5 text-base font-normal focus:ring-2 focus:ring-primary;
+  @apply w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2.5 text-base font-normal focus:ring-2 focus:ring-primary;
+}
+
+main section, dialog:not(.sidebar-drawer) {
+  @apply bg-card text-card-foreground;
+}
+
+:where(button, a, input, select):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+:where(.sidebar, .sidebar-drawer, header.bg-sidebar) :is(button, a):focus-visible {
+  outline-color: var(--sidebar-ring);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body, main section, dialog:not(.sidebar-drawer), .edificio, tr[data-selected],
+  button, nav a, button svg, nav a svg, input, select, .edificios label, .seletor {
+    transition-property: color, background-color, border-color, box-shadow, translate, scale;
+    transition-duration: 200ms;
+    transition-timing-function: ease-in-out;
+  }
+
+  button:enabled:active, nav a:active { scale: .98; }
+}
+
+@media (hover: hover) {
+  .formulario :is(input, select):enabled:hover, .edificios label:hover {
+    border-color: var(--ring);
+  }
+
+  .formulario button:enabled:hover, .gestao header button:enabled:hover {
+    box-shadow: 0 3px 9px rgb(15 23 42 / 14%);
+    translate: 0 -1px;
+  }
+
+  .formulario button[type="button"]:enabled:hover { background: var(--secondary); }
+  .formulario .bg-primary:enabled:hover { background: #1d4ed8; }
+  .formulario .bg-destructive:enabled:hover { background: #b91c1c; }
+  .gestao header button:enabled:hover { background: var(--accent); }
+  button:enabled:hover svg { scale: 1.08; }
+  button.underline:hover, [role="status"] button:hover { color: var(--accent-foreground); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button, button svg, nav a, nav a svg { translate: none !important; scale: none !important; }
 }

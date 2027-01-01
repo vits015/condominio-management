@@ -1,7 +1,61 @@
 import { useCallback, useState } from 'react'
+import { Shuffle } from 'lucide-react'
 import { useConsulta } from '@/hooks/useConsulta'
 import { consultarRanking } from '@/services/condominio'
 import { moeda } from '@/lib/api'
+
+const dia = 86_400_000
+const minimo = '1900-01-01'
+const maximo = '2079-06-06'
+
+interface CampoDataProps {
+  titulo: string
+  valor: string
+  min: string
+  max: string
+  alterar: (data: string) => void
+}
+
+function CampoData({ titulo, valor, min, max, alterar }: CampoDataProps) {
+  // Representa o dia local em UTC para somar dias sem deslocamentos de fuso.
+  const [hoje] = useState(() => {
+    const agora = new Date()
+    return Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate())
+  })
+
+  function atalho(passada: boolean) {
+    const inicio = Math.max(Date.parse(min), passada ? hoje - 365 * dia : hoje + dia)
+    const fim = Math.min(Date.parse(max), passada ? hoje - dia : hoje + 365 * dia)
+    const texto = passada ? 'Data passada aleatória' : 'Data futura aleatória'
+    const disponivel = inicio <= fim
+
+    function sortear() {
+      const quantidade = (fim - inicio) / dia + 1
+      const data = new Date(inicio + Math.floor(Math.random() * quantidade) * dia)
+      alterar(data.toISOString().slice(0, 10))
+    }
+
+    return (
+      <button type="button" disabled={!disponivel} onClick={sortear}
+        title={disponivel ? 'Sortear em até 365 dias a partir de hoje' : 'A outra data do período impede este sorteio'}
+        className="flex items-center gap-2 rounded-lg border border-input px-3 py-2 text-xs font-medium text-primary enabled:hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50">
+        <Shuffle size={14} aria-hidden="true" />{texto}
+      </button>
+    )
+  }
+
+  return (
+    <div className="min-w-0">
+      <label>{titulo}
+        <input type="date" required min={min} max={max} value={valor} onChange={e => alterar(e.target.value)} />
+      </label>
+      <div role="group" aria-label={`Atalhos para ${titulo.toLowerCase()}`} className="mt-2 flex flex-wrap gap-2">
+        {atalho(true)}
+        {atalho(false)}
+      </div>
+    </div>
+  )
+}
 
 export function Ranking() {
   const [inicio, setInicio] = useState('')
@@ -14,13 +68,13 @@ export function Ranking() {
   return (
     <section className="rounded-xl border border-input p-5">
       <p>Os três apartamentos com maior total pago no período.</p>
-      <form className="formulario my-6 flex flex-wrap items-end gap-4"
+      <form className="formulario my-6 grid gap-5 sm:grid-cols-2"
         onSubmit={event => { event.preventDefault(); setPeriodo({ inicio, fim }) }}>
-        <label>Data inicial<input type="date" required min="1900-01-01" max="2079-06-06" value={inicio}
-          onChange={e => { setInicio(e.target.value); setPeriodo(undefined) }} /></label>
-        <label>Data final<input type="date" required min={inicio || '1900-01-01'} max="2079-06-06" value={fim}
-          onChange={e => { setFim(e.target.value); setPeriodo(undefined) }} /></label>
-        <button disabled={carregando} className="rounded-lg bg-primary px-5 py-3 font-semibold text-white">
+        <CampoData titulo="Data inicial" valor={inicio} min={minimo} max={fim || maximo}
+          alterar={data => { setInicio(data); setPeriodo(undefined) }} />
+        <CampoData titulo="Data final" valor={fim} min={inicio || minimo} max={maximo}
+          alterar={data => { setFim(data); setPeriodo(undefined) }} />
+        <button disabled={carregando} className="justify-self-start sm:col-span-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white">
           {carregando ? 'Consultando…' : 'Consultar'}
         </button>
       </form>

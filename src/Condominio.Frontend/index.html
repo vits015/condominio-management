@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CondoHub</title>
+    <script>
+      // Aplica o tema antes da primeira pintura, inclusive ao recarregar.
+      let tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      try {
+        tema = localStorage.getItem('condohub.tema') || tema
+      } catch { /* O navegador pode bloquear o armazenamento. */ }
+      document.documentElement.dataset.theme = tema
+    </script>
   </head>
   <body>
     <div id="root"></div>

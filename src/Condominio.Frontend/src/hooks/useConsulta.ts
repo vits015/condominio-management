@@ -28,6 +28,7 @@ export function useConsulta<T>(consulta: Consulta<T> | null) {
   const atual = resultado?.consulta === consulta && resultado.versao === versao ? resultado : undefined
   return {
     dados: atual?.dados,
+    dadosAnteriores: resultado?.dados,
     erro: atual?.erro,
     carregando: !!consulta && !atual,
     recarregar: () => setVersao(v => v + 1),

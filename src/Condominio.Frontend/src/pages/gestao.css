@@ -44,10 +44,10 @@
 }
 
 .acoes button {
-  @apply p-2 text-muted-foreground;
+  @apply rounded-lg p-2 text-muted-foreground;
 }
 
-.acoes button:hover { @apply rounded bg-secondary text-primary; }
+.acoes button:hover { @apply bg-secondary text-primary; }
 .acoes button:last-child:hover { @apply text-destructive; }
 .edificio .acoes { @apply flex-col gap-0; }
 .edificio strong { overflow-wrap: anywhere; }
@@ -62,7 +62,7 @@
 }
 
 .gestao thead th {
-  @apply py-3 text-sm font-semibold text-slate-600;
+  @apply py-3 text-sm font-semibold text-muted-foreground;
 }
 
 .gestao :is(thead, tbody) :last-child:not(:only-child):is(th, td) {
@@ -83,4 +83,66 @@
   .gestao :is(td, th) { @apply px-1; }
   .acoes button { @apply p-1; }
   .edificio > button:first-child { @apply py-3; }
+}
+
+:root[data-theme="dark"] .gestao header button { color: #93c5fd; border-color: #609bf0; }
+:root[data-theme="dark"] .acoes button:hover { color: #93c5fd; }
+:root[data-theme="dark"] .acoes button:last-child:hover { color: #fda4af; }
+
+@media (hover: hover) {
+  .gestao [data-selected="true"]:hover {
+    background-color: color-mix(in srgb, var(--accent), var(--primary) 9%);
+  }
+  .gestao tr[data-selected]:hover .seletor { border-color: var(--ring); }
+  .edificio > button:hover { color: var(--accent-foreground); }
+}
+
+/* A quantidade de registros não desloca o painel seguinte. */
+.detalhe {
+  display: flex;
+  flex-direction: column;
+  height: clamp(21rem, 39dvh, 30rem);
+}
+
+.detalhe .linhas {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: auto;
+}
+
+.detalhe tfoot td, .detalhe tfoot th {
+  position: sticky;
+  bottom: 0;
+  background: var(--card);
+  box-shadow: 0 -1px var(--border);
+}
+
+.detalhe thead th {
+  position: sticky;
+  top: 0;
+  background: var(--card);
+}
+
+.detalhe[aria-busy="true"] {
+  opacity: .64;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gestao .detalhe {
+    transition: opacity 170ms ease-in-out, background-color 200ms ease-in-out, color 200ms ease-in-out;
+  }
+
+  /* Requisições rápidas não chegam a escurecer os dados anteriores. */
+  .gestao .detalhe[aria-busy="true"] {
+    transition-delay: 150ms, 0ms, 0ms;
+  }
+
+  .detalhe .linhas {
+    animation: trocar-detalhes 210ms ease-out;
+  }
+}
+
+@keyframes trocar-detalhes {
+  from { opacity: .86; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
 }

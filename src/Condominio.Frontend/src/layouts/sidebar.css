@@ -9,18 +9,18 @@
   .sidebar { --expanded: 16rem; }
 }
 
-.sidebar-brand {
+.sidebar-tools {
   position: relative;
   padding-left: 0.5rem;
   padding-bottom: 0;
   transition: padding-bottom var(--motion);
 }
 
-.sidebar-brand button {
+.collapse-toggle {
   position: absolute;
   top: 3px;
   right: 0;
-  transition: top var(--motion), right var(--motion);
+  transition: top var(--motion), right var(--motion), background-color 200ms ease-in-out;
 }
 
 .sidebar nav { grid-template-columns: minmax(0, 1fr); }
@@ -30,8 +30,8 @@
 .sidebar[data-compact="true"] {
   width: 5rem;
 
-  & .sidebar-brand { padding-bottom: 3rem; }
-  & .sidebar-brand button { top: 54px; right: 11px; }
+  & .sidebar-tools { padding-bottom: 3rem; }
+  & .collapse-toggle { top: 54px; right: 11px; }
   & span, & .sidebar-art {
     opacity: 0;
     transition-delay: 0ms;
@@ -56,4 +56,25 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .sidebar * { transition: none; }
+}
+
+.theme-toggle svg {
+  grid-area: 1 / 1;
+}
+
+:root[data-theme="dark"] .theme-toggle svg:first-child,
+:root:not([data-theme="dark"]) .theme-toggle svg:last-child {
+  opacity: 0;
+  transform: rotate(-60deg) scale(.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle svg { transition: opacity 220ms ease-in-out, transform 300ms ease-in-out; }
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover { background-color: rgb(255 255 255 / 14%); }
+  nav a:hover { translate: 2px 0; }
+  nav a[aria-current]:hover { background-color: #1d4ed8; }
+  nav a:hover svg { scale: 1.08; }
 }

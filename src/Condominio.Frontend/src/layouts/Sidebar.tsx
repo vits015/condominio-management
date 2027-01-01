@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
 import { Building2, Menu, PanelLeftClose, PanelLeftOpen, Trophy, X } from 'lucide-react'
 import './sidebar.css'
 
@@ -42,6 +43,25 @@ export function Sidebar({ current }: { current: string }) {
   const [compact, setCompact] = useState(false)
   const drawer = useRef<HTMLDialogElement>(null)
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
+  const themeLabel = dark ? 'Ativar modo claro' : 'Ativar modo escuro'
+
+  function toggleTheme() {
+    const theme = dark ? 'light' : 'dark'
+    document.documentElement.dataset.theme = theme
+    setDark(!dark)
+    try {
+      localStorage.setItem('condohub.tema', theme)
+    } catch { /* Mantém a escolha nesta página mesmo sem armazenamento. */ }
+  }
+
+  const themeButton = (
+    <button type="button" aria-label={themeLabel} title={themeLabel} onClick={toggleTheme}
+      className="theme-toggle grid size-10 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5">
+      <Moon size={19} className="text-sky-100" />
+      <Sun size={20} className="text-amber-300" />
+    </button>
+  )
 
   function navigation() {
     return (
@@ -60,18 +80,20 @@ export function Sidebar({ current }: { current: string }) {
 
   return (
     <>
-      <aside data-compact={compact} className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-sidebar px-3 py-6 text-white lg:flex">
-        <div className="sidebar-brand">
-          <Brand />
+      <aside data-compact={compact} className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-sidebar px-3 py-4 text-white lg:flex">
+        <div className="sidebar-tools">
+          {themeButton}
           <button aria-label={compact ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!compact}
-            onClick={() => setCompact(!compact)} className="rounded p-2 text-slate-300 hover:bg-sidebar-accent">
+            onClick={() => setCompact(!compact)} className="collapse-toggle rounded-lg p-2 text-slate-300 hover:bg-sidebar-accent">
             <Toggle size={18} />
           </button>
         </div>
+        <div className="mt-5 pl-2"><Brand /></div>
         {navigation()}
         <div className="sidebar-art mt-auto"><Skyline /></div>
       </aside>
       <header className="flex items-center justify-between bg-sidebar px-4 py-3 text-white lg:hidden">
+        {themeButton}
         <Brand />
         <button aria-label="Abrir menu" className="p-2" onClick={() => drawer.current?.showModal()}><Menu /></button>
       </header>

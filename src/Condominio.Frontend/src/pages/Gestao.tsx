@@ -38,9 +38,16 @@ function normalizar(texto: string) {
   return texto.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-function useDetalhes<T>(listar: (codigo: number, signal: AbortSignal) => Promise<T[]>, codigo?: number) {
-  const consulta = useCallback((signal: AbortSignal) => listar(codigo!, signal), [listar, codigo])
-  return useConsulta(codigo ? consulta : null)
+function useDetalhes<P extends { codigo: number }, T>(
+  listar: (codigo: number, signal: AbortSignal) => Promise<T[]>,
+  pai: P | undefined,
+) {
+  // O título e as linhas pertencem sempre à mesma resposta.
+  const consulta = useCallback(async (signal: AbortSignal) => {
+    if (!pai) return
+    return { pai, itens: await listar(pai.codigo, signal) }
+  }, [listar, pai])
+  return useConsulta(pai ? consulta : null)
 }
 
 export function Gestao() {
@@ -53,11 +60,17 @@ export function Gestao() {
   const filtrados = (lista.dados ?? []).filter(({ nome, nomeCidade, estado }) =>
     normalizar([nome, nomeCidade, estado].join(' ')).includes(normalizar(busca.trim())))
   const edificio = filtrados.find(e => e.codigo === selecionado) ?? filtrados[0]
-  const unidades = useDetalhes(api.apartamentos.listar, edificio?.codigo)
-  const apartamentos = unidades.dados ?? []
+  const unidades = useDetalhes(api.apartamentos.listar, edificio)
+  const detalhes = unidades.carregando ? unidades.dadosAnteriores : unidades.dados
+  const edificioExibido = detalhes?.pai ?? edificio
+  const apartamentos = detalhes?.itens ?? []
   const apartamento = apartamentos.find(a => a.codigo === codigo) ?? apartamentos[0]
-  const historico = useDetalhes(api.pagamentos.listar, apartamento?.codigo)
-  const pagamentos = historico.dados ?? []
+  const historico = useDetalhes(api.pagamentos.listar, unidades.carregando ? undefined : apartamento)
+  const aguardando = unidades.carregando || historico.carregando
+  const extrato = aguardando ? historico.dadosAnteriores : historico.dados
+  const apartamentoExibido = extrato?.pai ?? apartamento
+  const pagamentos = extrato?.itens ?? []
+  const selecionadoNaTabela = unidades.carregando ? extrato?.pai.codigo ?? apartamento?.codigo : apartamento?.codigo
 
   function concluir(id?: number) {
     if (operacao?.tipo === 'edifício') {
@@ -105,23 +118,23 @@ export function Gestao() {
         ))}
         {!edificio && <Estado consulta={lista} vazio="Nenhum edifício encontrado." />}
       </section>
-      <section>
+      <section className="detalhe" aria-busy={unidades.carregando} inert={unidades.carregando}>
         <header>
           <h2>Apartamentos</h2>
-          {edificio && <span>{edificio.nome}</span>}
+          {edificioExibido && <span>{edificioExibido.nome}</span>}
           <button disabled={!edificio} onClick={() => abrir({ tipo: 'apartamento', acao: 'Novo', edificio })}><Plus size={18} />Novo apartamento</button>
         </header>
         {apartamentos.length ? (
-          <div className="overflow-x-auto">
+          <div key={edificioExibido.codigo} className="linhas">
             <table aria-label="Apartamentos">
               <thead><tr><th>Código</th><th>Andar</th><th>Metragem</th><th>Quartos</th><th>Ações</th></tr></thead>
               <tbody>{apartamentos.map(item => (
-                <tr key={item.codigo} data-selected={item === apartamento}
+                <tr key={item.codigo} data-selected={item.codigo === selecionadoNaTabela}
                   onClick={() => setCodigo(item.codigo)}>
                   <td>
                     <button className="flex items-center gap-3 font-bold" aria-label={`Apartamento ${item.codigo}`}
-                      aria-pressed={item === apartamento} onClick={() => setCodigo(item.codigo)}>
-                      <span className="seletor">{item === apartamento && <Check size={14} strokeWidth={3} />}</span>
+                      aria-pressed={item.codigo === selecionadoNaTabela} onClick={() => setCodigo(item.codigo)}>
+                      <span className="seletor">{item.codigo === selecionadoNaTabela && <Check size={14} strokeWidth={3} />}</span>
                       {item.codigo}
                     </button>
                   </td>
@@ -131,30 +144,30 @@ export function Gestao() {
               ))}</tbody>
             </table>
           </div>
-        ) : <Estado consulta={unidades} vazio={edificio ? 'Nenhum apartamento cadastrado.' : 'Selecione um edifício.'} />}
+        ) : <Estado consulta={detalhes ? { ...unidades, carregando: false } : unidades} vazio={edificio ? 'Nenhum apartamento cadastrado.' : 'Selecione um edifício.'} />}
       </section>
-      <section>
+      <section className="detalhe" aria-busy={aguardando} inert={aguardando}>
         <header>
           <h2>Pagamentos</h2>
-          {apartamento && <span>Apartamento {apartamento.codigo}</span>}
+          {apartamentoExibido && <span>Apartamento {apartamentoExibido.codigo}</span>}
           <button disabled={!apartamento} onClick={() => abrir({ tipo: 'pagamento', acao: 'Novo', apartamento })}><Plus size={18} />Novo pagamento</button>
         </header>
         {pagamentos.length ? (
-          <div className="overflow-x-auto">
+          <div key={apartamentoExibido.codigo} className="linhas">
             <table aria-label="Pagamentos">
               <thead><tr><th>Data</th><th>Valor</th><th>Ações</th></tr></thead>
               <tbody>{pagamentos.map(({ codigo, dataPagamento, valorPagamento }) => {
                 const data = dataPagamento.slice(0, 10).split('-').reverse().join('/')
                 return (
                   <tr key={codigo}><td>{data}</td><td>{moeda.format(valorPagamento)}</td>
-                    <td><Acoes cadastro={{ tipo: 'pagamento', apartamento }} codigo={codigo}
+                    <td><Acoes cadastro={{ tipo: 'pagamento', apartamento: apartamentoExibido }} codigo={codigo}
                       abrir={abrir} descricao={`pagamento #${codigo} de ${data} (${moeda.format(valorPagamento)})`} /></td></tr>
                 )
               })}</tbody>
               <tfoot><tr><th>Total</th><td colSpan={2}>{moeda.format(pagamentos.reduce((soma, p) => soma + Math.round(p.valorPagamento * 100), 0) / 100)}</td></tr></tfoot>
             </table>
           </div>
-        ) : <Estado consulta={historico} vazio={apartamento ? 'Nenhum pagamento registrado.' : 'Selecione um apartamento.'} />}
+        ) : <Estado consulta={extrato ? { ...historico, carregando: false } : unidades.carregando ? unidades : historico} vazio={apartamento ? 'Nenhum pagamento registrado.' : 'Selecione um apartamento.'} />}
       </section>
     </div>
     </>
