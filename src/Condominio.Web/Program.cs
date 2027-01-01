@@ -1,3 +1,4 @@
+using Scalar.AspNetCore;
 using Condominio.Application;
 using Condominio.Infrastructure;
 using Condominio.Web.ExceptionHandlers;
@@ -6,6 +7,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddOpenApi();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
@@ -14,6 +16,7 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -21,6 +24,8 @@ if (!app.Environment.IsDevelopment())
 }
 else
 {
+    app.MapOpenApi();
+    app.MapScalarApiReference();
     app.UseWhen(
         context => context.Request.Path.StartsWithSegments("/api"),
         pipeline => pipeline.UseExceptionHandler());
