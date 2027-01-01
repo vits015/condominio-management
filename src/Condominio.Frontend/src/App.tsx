@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react'
 import { Sidebar } from '@/layouts/Sidebar'
 import { Gestao } from '@/pages/Gestao'
+import { Ranking } from '@/pages/Ranking'
 
 export default function App() {
   const [hash, setHash] = useState(window.location.hash)
@@ -24,11 +25,8 @@ export default function App() {
         </h1>
         <div hidden={ranking}>
           <Gestao />
-          <p className="mt-4 text-sm text-muted-foreground">
-            Dados fictícios. Cadastro, edição e exclusão indisponíveis nesta prévia.
-          </p>
         </div>
-        {ranking && <p>A consulta dos três apartamentos com maior total pago por período estará disponível em breve.</p>}
+        {ranking && <Ranking />}
       </main>
     </div>
   )

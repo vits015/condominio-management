@@ -39,13 +39,19 @@
   @apply flex items-center border-b last:border-0 hover:bg-muted;
 }
 
-.edificio button:first-child {
+.edificio > button:first-child {
   @apply flex flex-1 items-center gap-3 px-2 py-5 text-left xl:px-3;
 }
 
-.edificio button:disabled, .gestao td button:disabled {
+.acoes button {
   @apply p-2 text-muted-foreground;
 }
+
+.acoes button:hover { @apply rounded bg-secondary text-primary; }
+.acoes button:last-child:hover { @apply text-destructive; }
+.edificio .acoes { @apply flex-col gap-0; }
+.edificio strong { overflow-wrap: anywhere; }
+.gestao header button:disabled { opacity: 0.5; }
 
 .gestao table {
   @apply w-full border-separate border-spacing-0 whitespace-nowrap text-left text-sm xl:text-base;
@@ -75,6 +81,6 @@
   .gestao header span { @apply order-last w-full border-none pl-0; }
   .gestao header button { @apply gap-1 px-2 text-xs; }
   .gestao :is(td, th) { @apply px-1; }
-  .gestao td button:disabled { @apply p-1; }
-  .edificio button:first-child { @apply py-3; }
+  .acoes button { @apply p-1; }
+  .edificio > button:first-child { @apply py-3; }
 }

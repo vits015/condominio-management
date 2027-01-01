@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Building2, Menu, PanelLeftClose, PanelLeftOpen, Trophy, X } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import './sidebar.css'
 
 const links = [
   { href: '#gestao', label: 'Gestão', Icon: Building2 },
@@ -26,14 +26,14 @@ function Skyline() {
   )
 }
 
-function Brand({ compact = false }) {
+function Brand() {
   return (
     <div className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-      <svg viewBox="0 0 44 48" className="h-10 text-cyan-200" aria-hidden="true"
+      <svg viewBox="0 0 44 48" className="h-10 shrink-0 text-cyan-200" aria-hidden="true"
         stroke="currentColor" strokeWidth="3" strokeLinejoin="round" fill="none">
         <path d="M3 46V26L20 15V46M13 46V13L30 2V46M30 19L41 26V46"/>
       </svg>
-      {!compact && 'CondoHub'}
+      <span>CondoHub</span>
     </div>
   )
 }
@@ -43,16 +43,15 @@ export function Sidebar({ current }: { current: string }) {
   const drawer = useRef<HTMLDialogElement>(null)
   const Toggle = compact ? PanelLeftOpen : PanelLeftClose
 
-  function navigation(collapsed: boolean) {
+  function navigation() {
     return (
       <nav aria-label="Principal" className="my-8 grid gap-2">
         {links.map(({ href, label, Icon }) => (
           <a key={href} href={href} title={label} aria-label={label}
             aria-current={current === href ? 'page' : undefined}
             onClick={() => drawer.current?.close()}
-            className={cn('flex items-center gap-4 rounded-lg p-4 font-semibold hover:bg-sidebar-accent aria-[current=page]:bg-primary',
-              collapsed && 'justify-center px-0')}>
-            <Icon size={22} />{!collapsed && label}
+            className="flex items-center gap-4 overflow-hidden rounded-lg p-4 font-semibold hover:bg-sidebar-accent aria-[current=page]:bg-primary">
+            <Icon size={22} className="shrink-0" /><span>{label}</span>
           </a>
         ))}
       </nav>
@@ -61,28 +60,27 @@ export function Sidebar({ current }: { current: string }) {
 
   return (
     <>
-      <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col overflow-y-auto bg-sidebar px-3 py-6 text-white lg:flex',
-        compact ? 'w-20' : 'w-56 xl:w-64')}>
-        <div className={cn('flex items-center justify-between pl-2', compact && 'flex-col gap-4 pl-0')}>
-          <Brand compact={compact} />
+      <aside data-compact={compact} className="sidebar sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-sidebar px-3 py-6 text-white lg:flex">
+        <div className="sidebar-brand">
+          <Brand />
           <button aria-label={compact ? 'Expandir menu' : 'Recolher menu'} aria-expanded={!compact}
             onClick={() => setCompact(!compact)} className="rounded p-2 text-slate-300 hover:bg-sidebar-accent">
             <Toggle size={18} />
           </button>
         </div>
-        {navigation(compact)}
-        {!compact && <Skyline />}
+        {navigation()}
+        <div className="sidebar-art mt-auto"><Skyline /></div>
       </aside>
       <header className="flex items-center justify-between bg-sidebar px-4 py-3 text-white lg:hidden">
         <Brand />
         <button aria-label="Abrir menu" className="p-2" onClick={() => drawer.current?.showModal()}><Menu /></button>
       </header>
-      <dialog ref={drawer} aria-label="Navegação" className="m-0 h-dvh max-h-none w-64 bg-sidebar p-4 text-white backdrop:bg-black/40">
+      <dialog ref={drawer} aria-label="Navegação" className="sidebar-drawer m-0 h-dvh max-h-none w-64 bg-sidebar p-4 text-white backdrop:bg-black/40">
         <div className="flex items-center justify-between">
           <Brand />
           <button aria-label="Fechar menu" className="p-2" onClick={() => drawer.current?.close()}><X /></button>
         </div>
-        {navigation(false)}
+        {navigation()}
       </dialog>
     </>
   )
