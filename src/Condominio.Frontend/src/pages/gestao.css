@@ -1,0 +1,80 @@
+@reference "../styles/globals.css";
+
+.gestao {
+  @apply grid items-stretch gap-4 xl:gap-5;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 56rem) {
+  .gestao {
+    grid-template-columns: minmax(17rem, 32%) minmax(0, 1fr);
+  }
+  .edificios { grid-row: span 2; }
+}
+
+.gestao section {
+  @apply min-w-0 rounded-xl border border-input p-4 xl:p-5;
+}
+
+.gestao header {
+  @apply mb-4 flex flex-wrap items-center gap-x-3 gap-y-2;
+}
+
+.gestao h2 {
+  @apply text-xl font-bold tracking-tight xl:text-2xl;
+}
+
+.gestao header span {
+  @apply border-l border-input pl-3 text-sm text-muted-foreground;
+}
+
+.gestao header button {
+  @apply ml-auto flex min-h-10 items-center gap-2 rounded-lg border border-primary px-3 text-sm font-semibold text-primary;
+}
+
+.gestao button:disabled { cursor: not-allowed; }
+.gestao section > p { @apply py-8 text-center text-muted-foreground; }
+
+.edificio {
+  @apply flex items-center border-b last:border-0 hover:bg-muted;
+}
+
+.edificio button:first-child {
+  @apply flex flex-1 items-center gap-3 px-2 py-5 text-left xl:px-3;
+}
+
+.edificio button:disabled, .gestao td button:disabled {
+  @apply p-2 text-muted-foreground;
+}
+
+.gestao table {
+  @apply w-full border-separate border-spacing-0 whitespace-nowrap text-left text-sm xl:text-base;
+}
+
+.gestao :is(td, th) {
+  @apply border-b px-2 py-2 xl:px-4;
+}
+
+.gestao thead th {
+  @apply py-3 text-sm font-semibold text-slate-600;
+}
+
+.gestao :is(thead, tbody) :last-child:not(:only-child):is(th, td) {
+  @apply text-center;
+}
+
+.gestao tfoot :is(td, th) { @apply border-none py-4 font-bold; }
+.gestao tr[data-selected] { @apply cursor-pointer hover:bg-muted; }
+.gestao [data-selected="true"] { @apply rounded-lg border-transparent bg-accent hover:bg-accent; }
+.gestao tr[data-selected="true"] td { @apply border-transparent first:rounded-l-lg last:rounded-r-lg; }
+.seletor { @apply grid size-5 place-items-center rounded-full border border-slate-500; }
+[aria-pressed="true"] .seletor { @apply border-primary bg-primary text-white; }
+
+@media (max-width: 40rem) {
+  .gestao section { @apply p-3; }
+  .gestao header span { @apply order-last w-full border-none pl-0; }
+  .gestao header button { @apply gap-1 px-2 text-xs; }
+  .gestao :is(td, th) { @apply px-1; }
+  .gestao td button:disabled { @apply p-1; }
+  .edificio button:first-child { @apply py-3; }
+}
