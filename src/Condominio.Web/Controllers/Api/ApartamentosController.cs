@@ -6,7 +6,7 @@ namespace Condominio.Web.Controllers.Api;
 
 [ApiController]
 [Route("api/apartamentos")]
-public sealed class ApartamentoController(IApartamentoService apartamentoService)
+public sealed class ApartamentosController(IApartamentoService apartamentoService)
     : ControllerBase
 {
     [HttpGet("~/api/edificios/{codigoEdificio:int}/apartamentos")]
@@ -31,7 +31,9 @@ public sealed class ApartamentoController(IApartamentoService apartamentoService
             return NotFound();
         return Ok(apartamento);
     }
+
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
@@ -71,5 +73,4 @@ public sealed class ApartamentoController(IApartamentoService apartamentoService
         await apartamentoService.RemoverAsync(codigo, cancellationToken);
         return NoContent();
     }
-
 }

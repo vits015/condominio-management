@@ -42,7 +42,6 @@ public sealed class EdificiosController(IEdificioService edificioService)
     {
         var codigo = await edificioService.CriarAsync(
             dto, cancellationToken);
-        //analisar frombody e newnew { codigo } para ver se é melhor criar um dto de retorno
         return CreatedAtAction(
             nameof(ObterPorCodigo),
             new { codigo },
@@ -61,7 +60,6 @@ public sealed class EdificiosController(IEdificioService edificioService)
     {
         await edificioService.AtualizarAsync(
             codigo, dto, cancellationToken);
-    //analisar noContent
         return NoContent();
     }
 

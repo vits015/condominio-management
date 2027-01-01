@@ -5,8 +5,7 @@ using Condominio.Web.ExceptionHandlers;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
-
+builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
@@ -16,34 +15,20 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.UseExceptionHandler();
 
-if (!app.Environment.IsDevelopment())
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
-else
+if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference();
-    app.UseWhen(
-        context => context.Request.Path.StartsWithSegments("/api"),
-        pipeline => pipeline.UseExceptionHandler());
+}
+else
+{
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-
-app.UseRouting();
-
 app.UseAuthorization();
-
-app.MapStaticAssets();
-
 app.MapControllers();
-
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
 
 app.Run();
