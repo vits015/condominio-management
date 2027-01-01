@@ -1,0 +1,146 @@
+.ranking { container-type: inline-size; }
+.filtros-ranking { display: grid; align-items: center; gap: 1rem; }
+.filtros-ranking [role="group"] button { padding: .375rem; gap: .25rem; border: none; }
+.filtros-ranking [role="group"] { gap: .25rem; }
+.filtros-ranking label { align-items: center; }
+
+@container (min-width: 44rem) {
+  .filtros-ranking { grid-template-columns: 1fr 1fr auto; }
+  .filtros-ranking label { grid-template-columns: auto 1fr; gap: .75rem; }
+}
+
+.podio {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(1rem, 2cqw, 1.75rem);
+  padding: 2.25rem 0 3rem;
+}
+
+.podio li {
+  --metal: #d69116;
+  --claro: #ffe593;
+  --tinta: #733607;
+  --altura: 1;
+  --papel: color-mix(in srgb, var(--metal) 5%, var(--card));
+  width: min(32%, 17.5rem);
+  perspective: 900px;
+  min-width: 0;
+}
+
+.podio li[data-posicao="2"] {
+  order: -1;
+  --metal: #8694aa;
+  --claro: #edf2fa;
+  --tinta: #344053;
+  --altura: .82;
+}
+
+.podio li[data-posicao="3"] {
+  --metal: #c26a35;
+  --claro: #ffcea4;
+  --tinta: #752d0d;
+  --altura: .7;
+}
+
+.premio {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-top: 1rem;
+  border: 1px solid var(--metal);
+  border-radius: 1.65rem;
+  background: linear-gradient(135deg, var(--card), var(--papel));
+  text-align: center;
+  box-shadow: inset 0 0 0 3px var(--papel),
+    inset 0 0 0 4px color-mix(in srgb, var(--metal) 65%, transparent),
+    0 4px 0 color-mix(in srgb, var(--metal) 75%, var(--card)),
+    0 8px 9px -4px #0004, 0 17px 24px -12px color-mix(in srgb, var(--metal) 50%, #0008);
+}
+
+.premio::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at var(--luz, 50% 15%), #fff3, transparent 55%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.medalha {
+  display: grid;
+  place-items: center;
+  height: calc(4.4rem * var(--altura));
+  aspect-ratio: 148 / 82;
+  margin: 0 auto .6rem;
+  color: var(--metal);
+}
+
+.medalha > * { grid-area: 1 / 1; }
+.medalha svg { width: 100%; height: 100%; }
+.medalha span {
+  display: grid;
+  place-items: center;
+  height: 95%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: calc(2rem * var(--altura));
+  font-weight: 800;
+  color: var(--tinta);
+  background: linear-gradient(145deg, var(--metal), var(--claro) 42%, var(--metal) 92%);
+  border: 1px solid var(--metal);
+  box-shadow: inset 0 0 0 2px var(--claro), inset 0 0 0 3px var(--metal), 0 3px 5px #0002;
+}
+
+.premio h2, .premio strong {
+  padding-inline: .7rem;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.premio h2 { font-size: clamp(1rem, 2cqw, 1.25rem); }
+.premio p { margin-block: .3rem; color: var(--muted-foreground); }
+.premio strong { display: block; font-size: clamp(1.2rem, 2.5cqw, 1.7rem); }
+.fachada {
+  width: calc(100% - 8px);
+  height: calc(clamp(7rem, 14cqw, 9rem) * var(--altura));
+  margin: .35rem auto 4px;
+  color: color-mix(in srgb, var(--metal) 78%, var(--foreground));
+}
+
+.detalhes-ranking { width: 100%; text-align: left; white-space: nowrap; font-size: .9rem; }
+.detalhes-ranking :is(td, th) { border-top: 1px solid var(--border); padding: .65rem .75rem; }
+.detalhes-ranking thead th { color: var(--muted-foreground); font-size: .85rem; }
+.detalhes-ranking tr > :last-child { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.detalhes-ranking tbody tr:hover { background: var(--muted); }
+
+@container (max-width: 43.99rem) {
+  .podio { flex-direction: column; align-items: center; gap: 1.75rem; }
+  .podio li[data-posicao] { order: 0; width: min(100%, 20rem); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .podio li { animation: surgir-podio 440ms cubic-bezier(.2,.75,.3,1) backwards; }
+  .podio li:nth-child(2) { animation-delay: 80ms; }
+  .podio li:nth-child(3) { animation-delay: 160ms; }
+  .premio, .medalha, .fachada { transition: transform 320ms ease-out, box-shadow 320ms ease; }
+  .premio::after { transition: opacity 220ms ease-in-out; }
+  @media (hover: hover) and (pointer: fine) {
+    .podio li:hover .premio {
+      transform: translateY(-7px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition-duration: 160ms;
+      box-shadow: inset 0 0 0 3px var(--papel), inset 0 0 0 4px var(--metal),
+        0 5px 0 var(--metal), 0 24px 32px -12px color-mix(in srgb, var(--metal) 50%, #0008);
+    }
+    .podio li:hover .premio::after { opacity: 1; }
+    .podio li:hover .medalha { transform: translateY(-2px) scale(1.06); }
+    .podio li:hover .fachada { transform: scale(1.025); }
+  }
+}
+
+@keyframes surgir-podio {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react'
 import { Shuffle } from 'lucide-react'
 import { useConsulta } from '@/hooks/useConsulta'
 import { consultarRanking } from '@/services/condominio'
-import { moeda } from '@/lib/api'
+import { Podio } from '@/components/Podio'
 
 const dia = 86_400_000
 const minimo = '1900-01-01'
@@ -70,15 +70,15 @@ export function Ranking() {
   const { dados, erro, carregando, recarregar } = useConsulta(periodo ? consultar : null)
 
   return (
-    <section className="rounded-xl border border-input p-5">
-      <p>Os três apartamentos com maior total pago no período.</p>
-      <form onInvalid={onInvalid} onChange={limpar} className="formulario my-6 grid gap-5 sm:grid-cols-2"
+    <div className="ranking">
+      <p className="sr-only">Os três apartamentos com maior total pago no período.</p>
+      <form onInvalid={onInvalid} onChange={limpar} className="formulario filtros-ranking rounded-xl border border-input bg-card p-4"
         onSubmit={event => { event.preventDefault(); limpar(); setPeriodo({ inicio, fim }) }}>
         <CampoData titulo="Data inicial" valor={inicio} min={minimo} max={fim || maximo}
           alterar={data => { limpar(); setInicio(data); setPeriodo(undefined) }} />
         <CampoData titulo="Data final" valor={fim} min={inicio || minimo} max={maximo}
           alterar={data => { limpar(); setFim(data); setPeriodo(undefined) }} />
-        <button disabled={carregando} className="justify-self-start sm:col-span-2 rounded-lg bg-primary px-5 py-3 font-semibold text-white">
+        <button disabled={carregando} className="rounded-lg bg-primary px-5 py-3 font-semibold text-white">
           {carregando ? 'Consultando…' : 'Consultar'}
         </button>
       </form>
@@ -86,16 +86,7 @@ export function Ranking() {
       {aviso.texto && <Mensagem key={aviso.tentativa} tipo="aviso" texto={aviso.texto} />}
       {erro && <EstadoConsulta texto={erro} tentarNovamente={recarregar} />}
       {dados?.length === 0 && <EstadoConsulta texto="Nenhum pagamento encontrado no período." />}
-      <ol>{dados?.map(item => (
-        <li key={item.codigoApartamento} className="flex flex-wrap items-center gap-4 border-t py-5">
-          <span className="rounded-lg bg-accent p-3 text-xl font-bold text-accent-foreground">{item.posicao}º</span>
-          <div>
-            <h2 className="font-bold">{item.nomeEdificio} · Apartamento {item.codigoApartamento}</h2>
-            <p className="text-sm text-muted-foreground">{item.nomeCidade}, {item.estado} · {item.andar}º andar · {item.metragem.toLocaleString('pt-BR')} m² · Quartos: {item.numeroQuartos}</p>
-          </div>
-          <strong className="ml-auto text-xl text-primary">{moeda.format(item.totalPago)}</strong>
-        </li>
-      ))}</ol>
-    </section>
+      {dados && dados.length > 0 && <Podio dados={dados} />}
+    </div>
   )
 }
