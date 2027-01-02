@@ -9,7 +9,7 @@ public class PagamentoCondominioTests
     [Fact]
     public void Criar_QuandoDataMinimaEUmCentavo_DeveAceitarPagamento()
     {
-        var dataMinima = new DateTime(1753, 1, 1);
+        var dataMinima = new DateTime(1900, 1, 1);
 
         var pagamento = new PagamentoCondominio(1, dataMinima, 0.01m);
 
@@ -20,7 +20,7 @@ public class PagamentoCondominioTests
     [Fact]
     public void Criar_QuandoDataAnteriorAoMinimo_DeveRejeitarData()
     {
-        var data = new DateTime(1752, 12, 31, 23, 59, 59);
+        var data = new DateTime(1899, 12, 31, 23, 59, 59);
 
         Assert.Throws<ArgumentOutOfRangeException>("dataPagamento", () => new PagamentoCondominio(1, data, 100m));
     }
@@ -73,6 +73,20 @@ public class PagamentoCondominioTests
         Assert.Equal(2, pagamento.CodigoApartamento);
         Assert.Equal(novaData, pagamento.DataPagamento);
         Assert.Equal(205.75m, pagamento.ValorPagamento);
+    }
+
+    [Fact]
+    public void Atualizar_QuandoDataAnteriorAoMinimo_DevePreservarDadosAnteriores()
+    {
+        var pagamento = new PagamentoCondominio(1, DataValida, 100m);
+        var dataInvalida = new DateTime(1900, 1, 1).AddTicks(-1);
+
+        Assert.Throws<ArgumentOutOfRangeException>("dataPagamento",
+            () => pagamento.Atualizar(2, dataInvalida, 205.75m));
+
+        Assert.Equal(1, pagamento.CodigoApartamento);
+        Assert.Equal(DataValida, pagamento.DataPagamento);
+        Assert.Equal(100m, pagamento.ValorPagamento);
     }
 
     [Fact]

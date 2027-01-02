@@ -133,7 +133,7 @@ Na raiz da solução, execute a suíte de testes unitários.
 dotnet test Condominio.slnx
 ```
 
-Os [testes de domínio](tests/Condominio.Tests/Domain) cobrem validações e atualização das entidades. Os [testes de aplicação](tests/Condominio.Tests/Application) usam Moq para simular repositórios e a unidade de trabalho. São 51 casos de domínio e 27 de aplicação, executáveis sem SQL Server. A execução da procedure e a interface podem ser verificadas pelo roteiro de demonstração.
+Os [testes de domínio](tests/Condominio.Tests/Domain) cobrem validações e atualização das entidades. Os [testes de aplicação](tests/Condominio.Tests/Application) usam Moq para simular repositórios e a unidade de trabalho. São 52 casos de domínio e 27 de aplicação, executáveis sem SQL Server. A execução da procedure e a interface podem ser verificadas pelo roteiro de demonstração.
 
 Para verificar o frontend após instalar as dependências, execute na raiz do repositório:
 
@@ -170,7 +170,8 @@ flowchart LR
 
 - Um edifício precisa ter pelo menos um andar. A quantidade de andares não pode ficar abaixo do maior andar ocupado.
 - Apartamentos podem estar no térreo (andar zero) e ter zero quartos. A metragem deve ser positiva e ter até duas casas decimais.
-- Pagamentos aceitam valores positivos com até duas casas decimais. A data deve ser igual ou posterior a 01/01/1753 e não pode estar no futuro.
+- Pagamentos aceitam valores positivos com até duas casas decimais. O cadastro e a edição aceitam datas a partir de 01/01/1900, o mesmo limite inferior do ranking.
+- O sistema considera que um pagamento representa um valor já recebido. Por isso, a API rejeita datas e horários posteriores ao momento atual do servidor. O ranking permite consultar períodos futuros e retorna apenas os pagamentos registrados no intervalo.
 - A exclusão é bloqueada se o edifício tiver apartamentos ou se o apartamento tiver pagamentos vinculados.
 
 ## API
@@ -191,6 +192,8 @@ As 17 operações estão nos [controllers REST](src/Condominio.Web/Controllers/A
 | Ranking | GET | [Exemplo de consulta](https://localhost:7132/api/ranking?dataInicio=2026-01-01&dataTermino=2026-05-31) |
 
 Os cadastros retornam `201 Created` com o código gerado. Edições e exclusões bem-sucedidas retornam `204 No Content`. As respostas de erro incluem `400` para dados inválidos, `404` para registros inexistentes e `422` para violações das regras de negócio.
+
+Para investigar uma exceção tratada pelo `GlobalExceptionHandler`, procure o `traceId` da resposta nos logs da API. O handler registra a mensagem original da exceção e a pilha de chamadas somente em builds `Debug` executadas no ambiente `Development`. A resposta HTTP mantém a mensagem definida para cada tipo de erro e nunca inclui a pilha de chamadas.
 
 ## Solução de problemas
 

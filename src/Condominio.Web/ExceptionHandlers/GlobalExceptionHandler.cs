@@ -42,26 +42,22 @@ public sealed class GlobalExceptionHandler(
                 "Ocorreu um erro inesperado. Tente novamente.")
         };
 
-        if (statusCode == StatusCodes.Status500InternalServerError)
-        {
-            logger.LogError(
-                exception,
-                "Erro inesperado em {Method} {Path}. TraceId: {TraceId}",
-                httpContext.Request.Method,
-                originalPath,
-                httpContext.TraceIdentifier);
-        }
-        else
-        {
-            logger.LogWarning(
-                "Falha na requisição {Method} {Path}. Status: {StatusCode}. " +
-                "Motivo: {Message}. TraceId: {TraceId}",
-                httpContext.Request.Method,
-                originalPath,
-                statusCode,
-                exception.Message,
-                httpContext.TraceIdentifier);
-        }
+        Exception? diagnostico = null;
+#if DEBUG
+        if (httpContext.RequestServices.GetRequiredService<IHostEnvironment>().IsDevelopment())
+            diagnostico = exception;
+#endif
+
+        var nivel = statusCode == StatusCodes.Status500InternalServerError
+            ? LogLevel.Error
+            : LogLevel.Warning;
+
+        logger.Log(nivel, diagnostico,
+            "Falha na requisição {Method} {Path}. Status: {StatusCode}. TraceId: {TraceId}",
+            httpContext.Request.Method,
+            originalPath,
+            statusCode,
+            httpContext.TraceIdentifier);
 
         var problemDetails = new ProblemDetails
         {

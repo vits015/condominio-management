@@ -3,7 +3,7 @@
 public class PagamentoCondominio
 {
     private const decimal ValorMaximoPagamento = 9_999_999_999_999_999.99m;
-    private static readonly DateTime DataMinimaPagamento = new(1753, 1, 1);
+    private static readonly DateTime DataMinimaPagamento = new(1900, 1, 1);
     public int Codigo { get; private set; }
     public int CodigoApartamento { get; private set; }
     public DateTime DataPagamento { get; private set; }

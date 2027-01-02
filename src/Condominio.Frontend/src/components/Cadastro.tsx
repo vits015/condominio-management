@@ -142,7 +142,7 @@ export function CadastroModal({ operacao, fechar, concluir }: Props) {
             </>}
             {operacao.tipo === 'pagamento' && <>
               <p>{operacao.apartamento.nomeEdificio} · Apartamento {operacao.apartamento.codigo}</p>
-              <label>Data do pagamento<input required name="data" type="date" min="1753-01-01"
+              <label>Data do pagamento<input required name="data" type="date" min="1900-01-01"
                 max={hoje} defaultValue={pagamento?.dataPagamento.slice(0, 10)} /></label>
               <label>Valor (R$)<input required name="valor" type="number" min="0.01" step="0.01" defaultValue={pagamento?.valorPagamento} /></label>
             </>}
