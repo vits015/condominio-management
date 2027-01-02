@@ -13,7 +13,6 @@ public sealed class RankingController(IRankingService rankingService)
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<ActionResult<IReadOnlyList<RankingCondominioDto>>> ObterRanking(
         [FromQuery, BindRequired] DateTime dataInicio,
         [FromQuery, BindRequired] DateTime dataTermino,

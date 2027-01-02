@@ -12,8 +12,8 @@ public sealed class PagamentosController(IPagamentoService pagamentoService)
     [HttpGet("~/api/apartamentos/{codigoApartamento:int}/pagamentos")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyList<PagamentoDto>>> ListarPorApartamento(
-    int codigoApartamento,
-    CancellationToken cancellationToken)
+        int codigoApartamento,
+        CancellationToken cancellationToken)
     {
         var pagamentos = await pagamentoService
             .ListarPorApartamentoAsync(codigoApartamento, cancellationToken);
@@ -38,7 +38,6 @@ public sealed class PagamentosController(IPagamentoService pagamentoService)
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Criar(
         [FromBody] CriarPagamentoDto dto,
         CancellationToken cancellationToken)
@@ -52,6 +51,7 @@ public sealed class PagamentosController(IPagamentoService pagamentoService)
 
     [HttpPut("{codigo:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Atualizar(
         int codigo,
@@ -65,7 +65,6 @@ public sealed class PagamentosController(IPagamentoService pagamentoService)
     [HttpDelete("{codigo:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Remover(
         int codigo,
         CancellationToken cancellationToken)

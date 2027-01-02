@@ -35,7 +35,6 @@ public sealed class EdificiosController(IEdificioService edificioService)
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Criar(
         [FromBody] CriarEdificioDto dto,
         CancellationToken cancellationToken)
